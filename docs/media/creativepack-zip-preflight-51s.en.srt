@@ -1,0 +1,41 @@
+1
+00:00:00,000 --> 00:00:05,000
+Before paying to shrink an HTML5 ad ZIP,
+inspect what is actually inside it.
+
+2
+00:00:05,000 --> 00:00:11,000
+This sample ZIP is 809,389 bytes.
+A 153,600-byte example target needs 655,789 bytes removed.
+
+3
+00:00:11,000 --> 00:00:17,000
+Three PNG/JPEG candidates occupy 808,020 compressed bytes:
+99.83% of the current ZIP. These are not raw image sizes.
+
+4
+00:00:17,000 --> 00:00:23,000
+The remaining 1,369 bytes include other content
+and ZIP overhead. These are current archive measurements.
+
+5
+00:00:23,000 --> 00:00:29,000
+The result is candidate_for_optimization.
+It does not predict savings or prove the budget is reachable.
+
+6
+00:00:29,000 --> 00:00:35,000
+Run the free local preflight with your own ZIP budget.
+No account or API key is needed for this inspection.
+
+7
+00:00:35,000 --> 00:00:43,000
+Optional optimization needs a RapidAPI subscription, your key
+and an authorized upload. Review the result; budget fit
+and ad-network approval are not guaranteed.
+
+8
+00:00:43,000 --> 00:00:51,000
+Channel profile: API examples and connectors → CreativePack.
+Choose Check a ZIP locally or Compare plans.
+Illustrative sample · Creator and AI assistance.

@@ -4,9 +4,15 @@ Optimize PNG/JPEG assets in a built HTML5 advertising ZIP, save a verified ZIP a
 
 [Available in GitHub Marketplace](https://github.com/marketplace/actions/creativepack-html5-zip-optimizer). The workflow below pins the independently reviewed implementation to an immutable source commit.
 
+**Trying it on a real build?** [Share voluntary, non-sensitive preflight or hosted-run feedback](https://github.com/israeldi/creativepack-optimize-action/issues/1). Independent hosted-processing reliability and production adoption are not yet established; see that issue for a safe test/reporting checklist. Do not share customer creatives, API keys, or private reports.
+
+**Best fit:** teams that repeatedly build HTML5 ad ZIPs and want a byte-budget gate with a verified output ZIP and processing report. For a one-off ZIP, manual image optimization and a local size check may be simpler. [Use the conditional CI recipe](docs/ci-budget-gate.md) to check locally first, skip hosted requests for already-compliant ZIPs, and route only candidate archives to the optional subscribed optimizer. [Check current service plans](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) before enabling processing.
+
 ## Check your ZIP locally first
 
 Use Python 3.10+ to check a built archive before opening an account. The check reads the ZIP locally and uses the same supported-archive rules as the Action. It sends zero requests and leaves your files intact.
+
+See the [worked example with a 51-second walkthrough](docs/zip-preflight-example.md): an original 809,389-byte sample, its actual local preflight result, pinned reproduction commands and the limits of interpreting archive composition.
 
 ```sh
 git clone https://github.com/israeldi/creativepack-optimize-action.git
@@ -21,13 +27,13 @@ Replace the ZIP path and byte limit with your delivery requirements. The budget 
 | `already_within_budget` | Your current archive meets the target. |
 | `no_png_or_jpeg_candidates` | Review the other assets for reductions. |
 | `review_nonimage_bytes_and_zip_overhead` | Review the current nonimage payload and ZIP overhead before trying the service. |
-| `candidate_for_optimization` | Try one ZIP using the free Basic plan and read the result report. Compare the plans for repeated builds. [CreativePack pricing](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) |
+| `candidate_for_optimization` | Review current plans and, if suitable, try one authorized ZIP using an available allowance. Read the result report before considering repeated builds. [CreativePack pricing](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) |
 
 The byte breakdown describes the input ZIP. Repacking can change compressed sizes and ZIP overhead. PNG and JPEG signatures identify candidates for inspection. The hosted optimizer determines the savings on each actual creative.
 
 ## Connect a build
 
-1. Choose the plan that fits your build volume. A free Basic plan is available for your first run. [CreativePack on RapidAPI](https://rapidapi.com/IsraelDiego/api/creativepack/pricing)
+1. Check current plan availability, price, request limits and billing terms; choose the plan that fits your build volume. If a free allowance is available, you can use it for an authorized first run. [CreativePack on RapidAPI](https://rapidapi.com/IsraelDiego/api/creativepack/pricing)
 2. Save your subscribed application's key as the repository secret `CREATIVEPACK_RAPIDAPI_KEY`.
 3. Insert this step after your checkout and ZIP build steps. Use an Ubuntu runner with Python 3.10+ and Bash; no Python packages need installing.
 
