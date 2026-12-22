@@ -66,6 +66,14 @@ The example `153600` is a 150 KiB whole-archive budget chosen for illustration. 
 
 The first step retrieves the public source from GitHub; the preflight itself is local. Set up a subscribed application key and check [current RapidAPI plans and limits](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) before enabling the second step. Do not assume the free tier, quota or billing rules will remain unchanged. This recipe only invokes the Action for a candidate status; it does not automatically retry or subscribe to a plan. A hosted `over_budget` response can still consume service allowance.
 
+## Estimate processing requests before choosing a plan
+
+Count only the builds that pass the local candidate gate, plus any independently authorized reruns. For illustration, 40 builds per month with eight candidate archives and no reruns would produce eight hosted requests, not 40. An over-budget or failed request may consume allowance, so plan for attempts rather than just successes.
+
+On December 22, 2026, the signed-in [CreativePack plan page](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) displayed Basic at $0/month for 10 requests, Pro at $9/month for 250, and Ultra at $19/month for 1,000, all with hard request limits and 10 requests per minute. Verify the current plan page and applicable terms before use. Separate bandwidth terms may still apply (the page showed 10,240 MB/month and $0.001 per additional MB). The local preflight itself does not use the service allowance.
+
+Do not create a subscription or authorize an upload solely because a sample falls within a request count. Without actual candidate builds, there is no reason to pay for optimization. The figures above are buying-path guidance, not a claim about customer demand, actual charges, or hosted processing results.
+
 ## What to deliver
 
 - If the preflight reports `already_within_budget`, the original `dist/banner.zip` is the candidate for your normal delivery review. No optimized ZIP is created.
