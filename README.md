@@ -2,7 +2,9 @@
 
 Optimize PNG/JPEG assets in a built HTML5 advertising ZIP, save a verified ZIP and JSON report, and fail the build if the complete ZIP remains over your byte budget.
 
-[Available in GitHub Marketplace](https://github.com/marketplace/actions/creativepack-html5-zip-optimizer). The workflow below pins the independently reviewed implementation to an immutable source commit.
+[Available in GitHub Marketplace](https://github.com/marketplace/actions/creativepack-html5-zip-optimizer). The workflow below pins the signed source for [v0.2.0](https://github.com/israeldi/creativepack-optimize-action/releases/tag/v0.2.0).
+
+[Follow CreativePack releases](https://github.com/israeldi/creativepack-optimize-action/releases.atom) in an Atom reader to get updates when a new version is published.
 
 **Trying it on a real build?** [Share voluntary, non-sensitive preflight or hosted-run feedback](https://github.com/israeldi/creativepack-optimize-action/issues/1). Independent hosted-processing reliability and production adoption are not yet established; see that issue for a safe test/reporting checklist. Do not share customer creatives, API keys, or private reports.
 
@@ -13,6 +15,8 @@ Optimize PNG/JPEG assets in a built HTML5 advertising ZIP, save a verified ZIP a
 Use Python 3.10+ to check a built archive before opening an account. The check reads the ZIP locally and uses the same supported-archive rules as the Action. It sends zero requests and leaves your files intact.
 
 See the [worked example with a 51-second walkthrough](docs/zip-preflight-example.md): an original 809,389-byte sample, its actual local preflight result, pinned reproduction commands and the limits of interpreting archive composition.
+
+[Watch the preflight with English captions and a timed transcript](https://israeldi.github.io/products/creativepack-zip-preflight/).
 
 ```sh
 git clone https://github.com/israeldi/creativepack-optimize-action.git
@@ -26,10 +30,12 @@ Replace the ZIP path and byte limit with your delivery requirements. The budget 
 | --- | --- |
 | `already_within_budget` | Your current archive meets the target. |
 | `no_png_or_jpeg_candidates` | Review the other assets for reductions. |
-| `review_nonimage_bytes_and_zip_overhead` | Review the current nonimage payload and ZIP overhead before trying the service. |
+| `review_nonimage_bytes_and_zip_overhead` | Inspect nonimage files and ZIP overhead. [See a worked example where a clean rebuild meets the target](docs/zip-budget-review-notes.md). |
 | `candidate_for_optimization` | Review current plans and, if suitable, try one authorized ZIP using an available allowance. Read the result report before considering repeated builds. [CreativePack pricing](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) |
 
 The byte breakdown describes the input ZIP. Repacking can change compressed sizes and ZIP overhead. PNG and JPEG signatures identify candidates for inspection. The hosted optimizer determines the savings on each actual creative.
+
+[Compare one ZIP against several placement limits](examples/placement-budgets/) using the published fictional sample and the existing free preflight. [Follow updates to the example in Atom](https://github.com/israeldi/creativepack-optimize-action/commits/main/examples/placement-budgets.atom).
 
 ## Connect a build
 
@@ -40,7 +46,7 @@ The byte breakdown describes the input ZIP. Repacking can change compressed size
 ```yaml
 - name: Optimize the built creative ZIP
   id: creativepack
-  uses: israeldi/creativepack-optimize-action@9dddbae7e6a4406af28fdfa29a998d49790f4183
+  uses: israeldi/creativepack-optimize-action@2d7d2dbb67cbb4385384ee3c42b0d3635abe4f4b
   with:
     rapidapi-key: ${{ secrets.CREATIVEPACK_RAPIDAPI_KEY }}
     input: dist/banner.zip
@@ -53,7 +59,11 @@ The byte breakdown describes the input ZIP. Repacking can change compressed size
 
 The example target is 150 KiB for the **complete ZIP**. Choose the target your delivery requires. A budget result alone does not establish ad-network approval, functional behavior or visual acceptance. Review the optimized creative before shipping it.
 
-For a first compatibility check, download the [owned synthetic ZIP](https://raw.githubusercontent.com/israeldi/flamingo-api-examples/main/sample-creative.zip), use it as the input, and set **`fail-on-budget: 'false'`**. You can use `budget-bytes: '4096'` to exercise reporting, but a valid `over_budget` result is expected whenever the processor cannot reach that target. Review the returned ZIP/report before enabling budget enforcement on your actual build. The [Python guide](https://flamingo-api-guides.flatemu1.chatgpt.site/html5-ad-zip-optimization/) explains the same service workflow. This repository's offline tests use a separate, smaller owned example archive and response from the public CreativePack specification.
+For a first compatibility check, download the [owned synthetic ZIP](https://raw.githubusercontent.com/israeldi/flamingo-api-examples/main/sample-creative.zip), use it as the input, and set **`fail-on-budget: 'false'`**. You can use `budget-bytes: '4096'` to exercise reporting, but a valid `over_budget` result is expected whenever the processor cannot reach that target. Review the returned ZIP/report before enabling budget enforcement on your actual build. The [Python guide](https://flamingo-api-guides.flatemu1.chatgpt.site/html5-ad-zip-optimization/) explains the same service workflow. The [HTML5 ZIP verification walkthrough](https://israeldi.github.io/creativepack/) explains the saved example response, shows how to match the output digest and member paths, and separates the whole-archive budget from individual image sizes.
+
+The [offline test fixtures](tests/fixtures/provenance.json) use a separate, smaller fictional ZIP and recorded example response.
+
+For a direct HTTP integration, [read the CreativePack OpenAPI description](https://github.com/israeldi/flamingo-api-examples/blob/475fe8223d9336d9791c7f31b8c5a1fde6c6afb9/creativepack/openapi.json) or [import the OpenAPI JSON](https://raw.githubusercontent.com/israeldi/flamingo-api-examples/475fe8223d9336d9791c7f31b8c5a1fde6c6afb9/creativepack/openapi.json) into your API client. This signed copy documents the RapidAPI consumer gateway and matches the exact contract used for the offline fixtures. Use the [prepared CreativePack Postman collection](https://www.postman.com/idiego612-5459945/flamingo-apis-quickstarts/collection/59374683-69cac163-66d2-4226-8982-95298156fed1) to inspect the optimization request.
 
 ## Inputs and results
 
@@ -85,7 +95,7 @@ Supported local bounds are 8 MiB input ZIP, 256 members, 32 MiB expanded content
 
 The selected ZIP and processing options pass from the GitHub runner through RapidAPI to CreativePack. Use archives you are authorized to transmit. The key is placed only in the RapidAPI request header. It is not placed in command arguments, printed in diagnostics or included in step outputs. Error response content is not logged; an unexpected reflected key in a successful response is rejected before saving.
 
-The Action writes the ZIP and report to your runner, and performs no artifact upload itself. The report can contain archive member names and processing metadata; choose artifact visibility and retention for your project. Read the service's current [privacy policy](https://creativepack.flamingoapis.synology.me:8443/privacy), [terms](https://creativepack.flamingoapis.synology.me:8443/terms) and [RapidAPI listing](https://rapidapi.com/IsraelDiego/api/creativepack) before connecting production creatives.
+The Action writes the ZIP and report to your runner, and performs no artifact upload itself. The report can contain archive member names and processing metadata; choose artifact visibility and retention for your project. Before connecting production creatives, read [Flamingo API processing and privacy guidance](https://flamingo-api-guides.flatemu1.chatgpt.site/privacy/), [RapidAPI platform terms](https://rapidapi.com/page/terms), and the [CreativePack listing](https://rapidapi.com/IsraelDiego/api/creativepack).
 
 ## Local verification
 

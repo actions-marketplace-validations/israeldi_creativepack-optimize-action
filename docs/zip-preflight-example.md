@@ -2,9 +2,11 @@
 
 Before paying to shrink a creative ZIP, check which files occupy its current bytes. This example uses CreativePack's existing free local preflight on an original illustrative archive. The inspection identified three PNG/JPEG candidates occupying **808,020 of the ZIP's 809,389 bytes**. That is a reason to inspect the images first; it is not a prediction of achievable savings.
 
-[Watch or download the 51-second walkthrough](media/creativepack-zip-preflight-51s.mp4) · [Download English captions](media/creativepack-zip-preflight-51s.en.srt)
+[Watch the 51-second preflight with English captions and a timed transcript](https://israeldi.github.io/products/creativepack-zip-preflight/) · [Download the original MP4](media/creativepack-zip-preflight-51s.mp4) · [Download English captions](media/creativepack-zip-preflight-51s.en.srt)
 
 The silent video uses explanatory cards showing the recorded result. For the destinations mentioned in its final card, use [the free local check](../README.md#check-your-zip-locally-first) or [current CreativePack API plans](https://rapidapi.com/IsraelDiego/api/creativepack/pricing) directly.
+
+[Use the designer handoff example and template](https://israeldi.github.io/products/creativepack-zip-preflight/#creativepack-designer-handoff) to share the byte limit and ranked files.
 
 ## What the inspection measured
 
